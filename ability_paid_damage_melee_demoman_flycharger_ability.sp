@@ -16,7 +16,7 @@ public Plugin:myinfo =
 	url = "www.sourcemod.com"
 }
 
-float g_cooldown = 0.05;
+float g_cooldown = 0.01;
 float g_last_used;
 
 public Action OnPlayerRunCmd(int client, int& buttons, int& impulse, float vel[3], float angles[3], int& weapon, int& subtype, int& cmdnum, int& tickcount, int& seed, int mouse[2])

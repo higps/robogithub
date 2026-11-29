@@ -197,37 +197,39 @@ void FindTerminationTarget(){
 public Action Event_Death(Event event, const char[] name, bool dontBroadcast)
 {
 	int attacker = GetClientOfUserId(GetEventInt(event, "attacker"));
-	int victim = GetClientOfUserId(GetEventInt(event, "userid"));
+	int victimUserId = GetEventInt(event, "userid");
+	int victim = GetClientOfUserId(victimUserId);
 	int assister = GetClientOfUserId(GetEventInt(event, "assister"));
 
-        int death_flags = GetEventInt(event, "death_flags");
-        if((death_flags & TF_DEATHFLAG_DEADRINGER) != TF_DEATHFLAG_DEADRINGER) // Not a dead ringer death?
-        {
-				if(victim == g_target)
+	int death_flags = GetEventInt(event, "death_flags");
+	if((death_flags & TF_DEATHFLAG_DEADRINGER) != TF_DEATHFLAG_DEADRINGER) // Not a dead ringer death?
 	{
-		for (int i = 1; i <= MaxClients; i++)
+		if (victim > 0 && victim <= MaxClients && g_selectedTargetUserIds[victim] == victimUserId)
 		{
-			g_selectedTargetUserIds[i] = 0;
+			g_selectedTargetUserIds[victim] = 0;
 		}
-		if(IsRobot(attacker, ROBOT_NAME))
+		if(victim == g_target)
 		{
-			TerminatorHeal(attacker);
+			for (int i = 1; i <= MaxClients; i++)
+			{
+				g_selectedTargetUserIds[i] = 0;
+			}
+			if(IsRobot(attacker, ROBOT_NAME))
+			{
+				TerminatorHeal(attacker);
 
-		}else if(IsRobot(assister, ROBOT_NAME))
-		{
-			TerminatorHeal(assister);
+			}else if(IsRobot(assister, ROBOT_NAME))
+			{
+				TerminatorHeal(assister);
 
+			}
+
+			if(attacker == victim)
+			{
+				TerminatorHeal(FindTerminator());
+			}
 		}
-
-		if(attacker == victim)
-		{
-			TerminatorHeal(FindTerminator());
-		}
-
 	}
-
-		}
-
 
 	FindTerminator();
 	return Plugin_Continue;
