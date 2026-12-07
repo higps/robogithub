@@ -43,7 +43,19 @@ public Action TF2_OnTakeDamageModifyRules(int victim, int &attacker, int &inflic
 	{
 		if (IsAnyRobot(client) && IsPlayerAlive(client))
 		{
-			AddPlayerHealth(client, healAmount, 1, false, true);
+			if (TF2_IsPlayerInCondition(client, TFCond_Sapped))
+			{
+				// PrintToChatAll("Player was sapped! %N", client);
+				continue;
+			}
+
+			int clientHeal = healAmount;
+			if (TF2_IsPlayerInCondition(client, TFCond_OnFire))
+			{
+				clientHeal = RoundToNearest(healAmount / 2.0);
+			}
+			// PrintToChatAll("Healing %N for %i", client, clientHeal);
+			AddPlayerHealth(client, clientHeal, 1, false, true);
 		}
 	}
 

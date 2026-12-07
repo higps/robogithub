@@ -93,6 +93,7 @@ int g_warriorspirit_heal_on_hit = 50;
 int g_warriorspirit_max_overheal = 450;
 
 float g_kgb_crit_combo_duration = 6.0;
+float g_neon_minicrit_combo_duration = 6.0;
 // float g_eviction_notice_haste_duration = 4.0;
 float g_protection_rune_duration = 0.8;
 
@@ -507,6 +508,32 @@ public Action TF2_OnTakeDamage(int victim, int &attacker, int &inflictor, float 
                 
                 AddPlayerHealth(attacker, g_powerjackhealonhit, g_powerjackhealonhitoverheal, true, true);
                 // ShowHealthGain(attacker, 50, attacker);
+                }
+
+                if (IsNeonAnnihilator(weapon))
+                {
+                    if (g_cv_bDebugMode) MC_PrintToChatAllEx(attacker, "{orange}[MM Damage]{default} Neon hit # {orange}%i", Punch_Count[attacker]);
+
+                    Punch_Count[attacker]++;
+
+                    if (TF2_IsPlayerInCondition(attacker, TFCond_Buffed))
+                    {
+                        Punch_Count[attacker] = 0;
+                        TF2_AddCondition(attacker, TFCond_Buffed, g_neon_minicrit_combo_duration, attacker);
+                    }
+
+                    if (!g_Timer[attacker])
+                    {
+                        CreateTimer(3.0, Combo_Check_Timer, attacker);
+                        Timer_Punch_Count[attacker] = Punch_Count[attacker];
+                        g_Timer[attacker] = true;
+                    }
+
+                    if (Punch_Count[attacker] > 1)
+                    {
+                        Combo_Stopper(attacker);
+                        TF2_AddCondition(attacker, TFCond_Buffed, g_neon_minicrit_combo_duration, attacker);
+                    }
                 }
 
                 if (IsScorch(weapon) && damagecustom == 0)
@@ -1508,6 +1535,10 @@ public Action Event_post_inventory_application(Event event, const char[] name, b
             if (IsElectric(Weapon3))
             {
                 Format(chat_display, sizeof(chat_display), "%s\n{teamcolor}Your electric weapons{orange} reduce robot heal rate{teamcolor} for %0.1f seconds on hit. Damage drains shield and banner duration",chat_display, g_ElectricStunDuration);
+            }
+            if (IsNeonAnnihilator(Weapon3))
+            {
+                Format(chat_display, sizeof(chat_display), "%s\n{teamcolor}Neon Annihilator: {orange}+%0.0f seconds of mini-crits{teamcolor} when landing a quick 2 hit combo vs robots",chat_display, g_neon_minicrit_combo_duration);
             }
         }
         if (TF2_GetPlayerClass(client) == TFClass_DemoMan)
@@ -2798,6 +2829,20 @@ bool IsKGB(int weapon)
 	{
 		//If KGB gets skins in future with different indices, add them here
 	case 43: //KGB
+		{
+			return true;
+		}
+	}
+	return false;
+}
+
+bool IsNeonAnnihilator(int weapon)
+{
+	if (weapon == -1 && weapon <= MaxClients) return false;
+	
+	switch(GetEntProp(weapon, Prop_Send, "m_iItemDefinitionIndex"))
+	{
+	case 813, 834: //Neon Annihilator
 		{
 			return true;
 		}

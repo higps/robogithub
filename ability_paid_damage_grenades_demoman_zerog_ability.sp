@@ -20,6 +20,7 @@
 
 float g_StickyReadyTime[MAXPLAYERS + 1];
 int g_StickyTrailRef[2048];
+ConVar g_cvStickyDebug;
 
 public Plugin:myinfo =
 {
@@ -28,6 +29,11 @@ public Plugin:myinfo =
 	description = "No grav sticks",
 	version = PLUGIN_VERSION,
 	url = "www.sourcemod.com"
+}
+
+public void OnPluginStart()
+{
+	g_cvStickyDebug = CreateConVar("sm_zerog_sticky_debug", "0", "Print debug info about sticky bombs found by the ZeroG push ability (0 = off, 1 = on)", FCVAR_NONE, true, 0.0, true, 1.0);
 }
 
 public void OnMapStart()
@@ -132,37 +138,94 @@ void PushStickies(int client)
 	TR_GetEndPosition(aimPos, trace);
 	CloseHandle(trace);
 
+	bool debug = g_cvStickyDebug.BoolValue;
+	int totalFound = 0, ownedFound = 0, stuckFound = 0;
+
 	int sticky = MaxClients + 1;
 	float ownerVel[3];
 	GetEntPropVector(client, Prop_Data, "m_vecAbsVelocity", ownerVel);
 	while ((sticky = FindEntityByClassname(sticky, "tf_projectile_pipe_remote")) != -1)
 	{
-		// PrintToChatAll("while test");
-		if (GetEntPropEnt(sticky, Prop_Data, "m_hThrower") != client)
+		totalFound++;
+		int thrower = GetEntPropEnt(sticky, Prop_Data, "m_hThrower");
+		bool stuck = GetEntProp(sticky, Prop_Send, "m_bTouched") != 0;
+		if (debug)
 		{
-			// PrintToChatAll("true 1");
+			PrintToChat(client, "[ZeroG] Sticky %d: thrower=%d (you=%d) touched=%d moveParent=%d moveType=%d",
+				sticky, thrower, client, stuck, GetEntPropEnt(sticky, Prop_Data, "m_hMoveParent"), GetEntityMoveType(sticky));
+		}
+		if (thrower != client)
+		{
 			continue;
 		}
-		// Stuck stickies have m_bTouched set; only push ones still in flight
-		if (GetEntProp(sticky, Prop_Send, "m_bTouched"))
+		ownedFound++;
+		if (stuck)
 		{
-			// PrintToChatAll("true 2");
-			continue;
+			stuckFound++;
 		}
-		// PrintToChatAll("Found bomb");
-		// Stickies are VPhysics objects, so velocity must be applied through vphysics; TeleportEntity is overridden by the simulation
+
 		float stickyPos[3], dir[3];
 		GetEntPropVector(sticky, Prop_Data, "m_vecOrigin", stickyPos);
+		bool usePhysics = true;
 
-		MakeVectorFromPoints(stickyPos, aimPos, dir);
-		NormalizeVector(dir, dir);
-		ScaleVector(dir, PUSH_SPEED);
+		if (stuck)
+		{
+			// Stuck stickies may have lost their physics motion or object, so free them from their surface and restore motion before launching straight up
+			if (GetEntPropEnt(sticky, Prop_Data, "m_hMoveParent") > 0)
+			{
+				AcceptEntityInput(sticky, "ClearParent");
+			}
+			SetEntProp(sticky, Prop_Send, "m_bTouched", 0);
+
+			usePhysics = Phys_IsPhysicsObject(sticky);
+			if (debug)
+			{
+				PrintToChat(client, "[ZeroG] Stuck %d: physObj=%d motion=%d gravity=%d",
+					sticky, usePhysics, usePhysics && Phys_IsMotionEnabled(sticky), usePhysics && Phys_IsGravityEnabled(sticky));
+			}
+
+			if (usePhysics)
+			{
+				SetEntityMoveType(sticky, MOVETYPE_VPHYSICS);
+				Phys_EnableMotion(sticky, true);
+				Phys_EnableGravity(sticky, false);
+				Phys_Wake(sticky);
+			}
+			else
+			{
+				// No physics object to push, so move it directly with flight movement
+				SetEntityMoveType(sticky, MOVETYPE_FLY);
+			}
+
+			dir[0] = 0.0;
+			dir[1] = 0.0;
+			dir[2] = PUSH_SPEED;
+		}
+		else
+		{
+			MakeVectorFromPoints(stickyPos, aimPos, dir);
+			NormalizeVector(dir, dir);
+			ScaleVector(dir, PUSH_SPEED);
+		}
 		// Robot's own velocity is added so moving fast redirects stickies harder
 		AddVectors(dir, ownerVel, dir);
 
-		Phys_AddVelocity(sticky, dir, NULL_VECTOR);
+		if (usePhysics)
+		{
+			Phys_AddVelocity(sticky, dir, NULL_VECTOR);
+		}
+		else
+		{
+			TeleportEntity(sticky, NULL_VECTOR, NULL_VECTOR, dir);
+		}
 		AttachStickyTrail(sticky, client);
 		EmitSoundToAll(STICKY_REDIRECT_SOUND, sticky);
+	}
+
+	if (debug)
+	{
+		PrintToChat(client, "[ZeroG] Push: %d pipe_remote total, %d owned by you, %d of those stuck (pushed straight up)",
+			totalFound, ownedFound, stuckFound);
 	}
 }
 
