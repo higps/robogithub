@@ -163,6 +163,7 @@ public void OnPluginStart()
     RegConsoleCmd("sm_cr", Command_ChangeRobot, "change your robot");
     RegConsoleCmd("sm_bot", Command_ChangeRobot, "change your robot");
     RegConsoleCmd("sm_robot", Command_ChangeRobot, "change your robot");
+    RegConsoleCmd("sm_random", Command_RandomRobot, "change to a random free robot");
 
     HookEvent("teamplay_round_start", Event_teamplay_round_start, EventHookMode_Post);
     HookEvent("teamplay_round_start", Event_Waiting_Abouttoend, EventHookMode_Post);
@@ -1127,6 +1128,30 @@ public Action Command_ChangeRobot(int client, int args)
         return Plugin_Handled;
     }
 
+    return Plugin_Handled;
+}
+
+public Action Command_RandomRobot(int client, int args)
+{
+    if (!IsValidClient(client))
+    {
+        ReplyToCommand(client, "This command can only be used by a player.");
+        return Plugin_Handled;
+    }
+
+    if (!g_Enable || !IsAnyRobot(client))
+    {
+        ReplyToCommand(client, "Only robots can change to a random robot.");
+        return Plugin_Handled;
+    }
+
+    if (IsPlayerAlive(client) && !TF2Spawn_IsClientInSpawn(client))
+    {
+        PrintCenterText(client, "You can only change robot when in spawn or dead.");
+        return Plugin_Handled;
+    }
+
+    Internal_SetRandomRobot(client);
     return Plugin_Handled;
 }
 

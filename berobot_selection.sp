@@ -376,6 +376,7 @@ methodmap RobotSelectionMenu < StringMap {
         this.AddMenuItemForCategory(menu, true, "MK I: Gain R₡", "Free");
         this.AddMenuItemForCategory(menu, false, "MK II: Spend R₡", "Paid");
         this.GetBosses().AddMenuItem(menu, "Bosses: Spend B₡ + R₡ ", "ZBOSS");
+        menu.AddItem("Random", "Random: Selects a random easy to play robot");
         // Robot-₡oins: %i\nBoss-₡oins:
     }
 
@@ -776,6 +777,14 @@ public int Menu_TopLevel_Handler(Menu menu, MenuAction action, int param1, int p
         char info[NAMELENGTH];
         bool found = menu.GetItem(param2, info, sizeof(info));
         PrintToConsole(param1, "You selected item: %d (found? %d info: %s)", param2, found, info);
+
+        if (StrEqual(info, "Random"))
+        {
+            CancelClientMenu(param1);
+            g_ClientIsRepicking[param1] = false;
+            FakeClientCommandEx(param1, "sm_random");
+            return;
+        }
 
         g_selections[param1][0] = info;
         Menu_SecondLevel(param1, info);
