@@ -239,6 +239,7 @@ public void ReadConfig()
                 }
             }
 
+            processedString[j] = '\0';
             robot.tips = processedString;
         }
 
@@ -262,6 +263,7 @@ public void ReadConfig()
                     j++;
                 }
             }
+            processedString[j] = '\0';
             robot.deathtip = processedString;
         }
 
@@ -925,7 +927,7 @@ bool IsStringInteger(const char[] string)
 }
 
 TFClassType StringToTFClassType(const char[] className) {
-    if (!className) {
+    if (className[0] == '\0') {
         return TFClass_Unknown;
     }
     

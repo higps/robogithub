@@ -1236,65 +1236,65 @@ public int MenuHandler(Menu menu, MenuAction action, int param1, int param2)
     }
 }
 
-void DrawQueuePointsHUD(int client)
-{
-    char steamId[64];
-    if (!GetClientAuthId(client, AuthId_Steam2, steamId, sizeof(steamId)))
-        return;
+// void DrawQueuePointsHUD(int client)
+// {
+//     char steamId[64];
+//     if (!GetClientAuthId(client, AuthId_Steam2, steamId, sizeof(steamId)))
+//         return;
 
-    int myQueuePoints = 0;
-    _queuePoints.GetValue(steamId, myQueuePoints);
+//     int myQueuePoints = 0;
+//     _queuePoints.GetValue(steamId, myQueuePoints);
 
-    int currentRobots = GetCurrentRobotCount();
-    int maxRobots = GetRobotCountPerTeam();
-    int availableSlots = maxRobots - currentRobots;
+//     int currentRobots = GetCurrentRobotCount();
+//     int maxRobots = GetRobotCountPerTeam();
+//     int availableSlots = maxRobots - currentRobots;
 
-    char sHUDText[512];
-    Format(sHUDText, sizeof(sHUDText), "Your Queue Points: %i\n", myQueuePoints);
-    Format(sHUDText, sizeof(sHUDText), "%sRobots: %i / %i (Slots Available: %i)\nType !qhud to hide hud\n", sHUDText, currentRobots, maxRobots, availableSlots);
+//     char sHUDText[512];
+//     Format(sHUDText, sizeof(sHUDText), "Your Queue Points: %i\n", myQueuePoints);
+//     Format(sHUDText, sizeof(sHUDText), "%sRobots: %i / %i (Slots Available: %i)\nType !qhud to hide hud\n", sHUDText, currentRobots, maxRobots, availableSlots);
 
-    int ignored[1];
-    ArrayList sortedList = CreateSortedVolunteersList(ignored, 0);
-    sortedList.SortCustom(VolunteerStateComparision);
+//     int ignored[1];
+//     ArrayList sortedList = CreateSortedVolunteersList(ignored, 0);
+//     sortedList.SortCustom(VolunteerStateComparision);
 
-    int myRank = 0;
-    for(int i = 0; i < sortedList.Length; i++)
-    {
-        VolunteerState state = sortedList.Get(i);
-        char stateId[64];
-        state.GetSteamId(stateId);
-        if (StrEqual(steamId, stateId, false))
-        {
-            myRank = i + 1;
-            break;
-        }
-    }
+//     int myRank = 0;
+//     for(int i = 0; i < sortedList.Length; i++)
+//     {
+//         VolunteerState state = sortedList.Get(i);
+//         char stateId[64];
+//         state.GetSteamId(stateId);
+//         if (StrEqual(steamId, stateId, false))
+//         {
+//             myRank = i + 1;
+//             break;
+//         }
+//     }
 
-    if (myRank > 0)
-    {
-        Format(sHUDText, sizeof(sHUDText), "%s\nYour Rank: %i / %i", sHUDText, myRank, sortedList.Length);
+//     if (myRank > 0)
+//     {
+//         Format(sHUDText, sizeof(sHUDText), "%s\nYour Rank: %i / %i", sHUDText, myRank, sortedList.Length);
 
-        if (availableSlots <= 0)
-        {
-            Format(sHUDText, sizeof(sHUDText), "%s\nChance: NO (No open robot slots)", sHUDText);
-        }
-        else if (myRank <= availableSlots)
-        {
-            Format(sHUDText, sizeof(sHUDText), "%s\nChance: HIGH (You are in a robot slot)", sHUDText);
-        }
-        else
-        {
-            Format(sHUDText, sizeof(sHUDText), "%s\nChance: LOW (Need %i more slot(s))", sHUDText, myRank - availableSlots);
-        }
-    }
-    else
-    {
-        Format(sHUDText, sizeof(sHUDText), "%s\nYour Rank: Not in queue", sHUDText);
-        Format(sHUDText, sizeof(sHUDText), "%s\nChance: NONE (Use !join to volunteer)", sHUDText);
-    }
+//         if (availableSlots <= 0)
+//         {
+//             Format(sHUDText, sizeof(sHUDText), "%s\nChance: NO (No open robot slots)", sHUDText);
+//         }
+//         else if (myRank <= availableSlots)
+//         {
+//             Format(sHUDText, sizeof(sHUDText), "%s\nChance: HIGH (You are in a robot slot)", sHUDText);
+//         }
+//         else
+//         {
+//             Format(sHUDText, sizeof(sHUDText), "%s\nChance: LOW (Need %i more slot(s))", sHUDText, myRank - availableSlots);
+//         }
+//     }
+//     else
+//     {
+//         Format(sHUDText, sizeof(sHUDText), "%s\nYour Rank: Not in queue", sHUDText);
+//         Format(sHUDText, sizeof(sHUDText), "%s\nChance: NONE (Use !join to volunteer)", sHUDText);
+//     }
 
-    SetHudTextParams(0.02, 0.05, 0.1, 255, 255, 255, 255);
-    ShowHudText(client, -1, sHUDText);
+//     SetHudTextParams(0.02, 0.05, 0.1, 255, 255, 255, 255);
+//     ShowHudText(client, -1, sHUDText);
 
-    delete sortedList;
-}
+//     delete sortedList;
+// }

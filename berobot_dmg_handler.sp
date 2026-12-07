@@ -173,7 +173,7 @@ public Action Event_PlayerDeath(Event event, char[] name, bool dontBroadcast){
         // PrintToChatAll("%i",GetClientHealth(attacker));
     }
 	if (IsValidClient(victim)){ 
-		DeleteParticle(0.1, ParticleStorage[victim]);
+		DeleteParticle(null, ParticleStorage[victim]);
 
         int decapitations = GetEntProp(victim, Prop_Send, "m_iDecapitations");
 
@@ -944,6 +944,7 @@ public Action DeleteParticle(Handle timer, any particle)
 			RemoveEdict(particle);
 		}
 	}
+	return Plugin_Stop;
 }
 
 
