@@ -22,6 +22,8 @@
 float g_BerserkResetDelay = 4.0;
 float g_BerserkFireRatePerHit = 0.90;
 float g_BerserkMinFireRate = 0.4; // lowest fire interval multiplier (0.4 = 60% faster)
+float g_PaidDamageClipPerHit = 2.0; // clip added per hit; fractions accumulate until a whole round is earned
+float g_ClipAccumulator[MAXPLAYERS + 1][2];
 Handle g_BerserkTimer[MAXPLAYERS + 1];
 bool g_BerserkActive[MAXPLAYERS + 1];
 int g_BerserkWeaponRef[MAXPLAYERS + 1][2];
@@ -73,6 +75,8 @@ public void OnClientDisconnect(int client)
 {
 	g_NextReloadTime[client][TFWeaponSlot_Primary] = 0.0;
 	g_NextReloadTime[client][TFWeaponSlot_Secondary] = 0.0;
+	g_ClipAccumulator[client][TFWeaponSlot_Primary] = 0.0;
+	g_ClipAccumulator[client][TFWeaponSlot_Secondary] = 0.0;
 	ResetBerserk(client);
 }
 
@@ -85,13 +89,13 @@ void TryAddRoundToClip(int client, int slot)
 	}
 
 	int weapon = GetPlayerWeaponSlot(client, slot);
-	if (AddRoundToClip(weapon))
+	if (AddRoundToClip(client, slot, weapon))
 	{
 		g_NextReloadTime[client][slot] = currentTime + SECONDARY_RELOAD_COOLDOWN;
 	}
 }
 
-bool AddRoundToClip(int weapon)
+bool AddRoundToClip(int client, int slot, int weapon)
 {
 	if (weapon <= MaxClients || !IsValidEntity(weapon))
 	{
@@ -105,9 +109,19 @@ bool AddRoundToClip(int weapon)
 		return false;
 	}
 
-	SetEntProp(weapon, Prop_Send, "m_iClip1", clip + 1);
+	g_ClipAccumulator[client][slot] += g_PaidDamageClipPerHit;
+	int rounds = RoundToFloor(g_ClipAccumulator[client][slot]);
+	if (rounds <= 0)
+	{
+		return false;
+	}
+
+	g_ClipAccumulator[client][slot] -= float(rounds);
+	int newClip = clip + rounds;
+	SetEntProp(weapon, Prop_Send, "m_iClip1", newClip < maxClip ? newClip : maxClip);
 	return true;
 }
+
 
 
 

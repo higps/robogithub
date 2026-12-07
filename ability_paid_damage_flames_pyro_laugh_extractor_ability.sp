@@ -17,6 +17,7 @@ bool g_button_held[MAXPLAYERS + 1] = false;
 float g_skill;
 int g_KillCount[MAXPLAYERS + 1] = {7,...};
 int g_KillsNeeded = 5;
+float g_stun_radius = 500.0;
 
 float g_stun_duration = 2.0;
 public Plugin:myinfo = 
@@ -134,7 +135,7 @@ void DrawHUD(int client)
 
 	if (g_button_held[client] && iCountDown <= 0)
 	{
-		ApplyRadialStun(client, g_stun_duration, 500.0);
+		ApplyRadialStun(client, g_stun_duration, g_stun_radius);
 		g_KillCount[client] = 0;
 		// g_Recharge[client] = GetEngineTime() + g_RechargeCooldown;
 		isready = false;
@@ -153,18 +154,30 @@ void DrawHUD(int client)
 public Event_Death(Event event, const char[] name, bool dontBroadcast)
 {
 	int attacker = GetClientOfUserId(GetEventInt(event, "attacker"));
+	int assister = GetClientOfUserId(GetEventInt(event, "assister"));
 	int victim = GetClientOfUserId(GetEventInt(event, "userid"));
 
-	if (!IsAnyRobot(victim) && IsRobot(attacker, ROBOT_NAME))
+	if (IsAnyRobot(victim))
 	{
-		if(g_KillCount[attacker] <= g_KillsNeeded)
-		{
-			g_KillCount[attacker]++;
-		}
+		return;
+	}
 
-		
-		
+	if (IsRobot(attacker, ROBOT_NAME))
+	{
+		AddLaughKillCount(attacker);
+	}
 
+	if (IsRobot(assister, ROBOT_NAME))
+	{
+		AddLaughKillCount(assister);
+	}
+}
+
+void AddLaughKillCount(int client)
+{
+	if (g_KillCount[client] <= g_KillsNeeded)
+	{
+		g_KillCount[client]++;
 	}
 }
 
@@ -197,4 +210,5 @@ public void ApplyRadialStun(int hero, float flDuration, float flRadius)
 	EmitSoundToAll(SCREAM, hero, SNDCHAN_ITEM, SNDLEVEL_GUNFIRE);
 	EmitSoundToAll(SCREAM, hero, SNDCHAN_ITEM, SNDLEVEL_GUNFIRE);
 	EmitSoundToAll(SCREAM, hero, SNDCHAN_ITEM, SNDLEVEL_GUNFIRE);
+	TF2Attrib_AddCustomPlayerAttribute(hero, "heal on hit for rapidfire", 30.0, flDuration);
 }

@@ -2,6 +2,7 @@
 #include <sourcemod>
 #include <tf2_stocks>
 #include <tf2attributes>
+#include <tf2utils>
 #include <sdkhooks>
 #include <berobot_constants>
 #include <berobot>
@@ -148,9 +149,9 @@ public void OnWeaponSwitch(int client, int weapon)
 		// PrintToChatAll("Weapon was %i", weapon);
 		if (IsPistol(weapon) && g_DamageAccum[client] >= g_DeployDamageRequirement)
 		{
+			SetEntProp(weapon, Prop_Send, "m_iClip1", TF2Util_GetWeaponMaxClip(weapon));
 			TF2_AddCondition(client, TFCond_CritHype, 1.5);
 			g_DamageAccum[client] = 0.0;
-			// // TF2Attrib_AddCustomPlayerAttribute(client, "faster reload rate", 0.5, 1.5);
 			// // TF2Attrib_AddCustomPlayerAttribute(client, "fire rate bonus", 0.5, 1.5);
 		}
 	}
