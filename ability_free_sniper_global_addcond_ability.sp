@@ -9,7 +9,7 @@
 #include <tf_ontakedamage>
 
 #define PLUGIN_VERSION "1.0"
-#define SPACEGUYONLINE "SpaceGuyOnline"
+#define SpaceGalOnline "SpaceGalOnline"
 #define SKEETER "Skeeter"
 #define CARBINECASSIDY "Carbine Cassidy"
 #define HUNTSBOT "Huntsbot"
@@ -37,7 +37,7 @@ public Event_Death(Event event, const char[] name, bool dontBroadcast)
 	int death_flags = GetEventInt(event, "death_flags");
     if((death_flags & TF_DEATHFLAG_DEADRINGER) != TF_DEATHFLAG_DEADRINGER) 
 	{
-		if (IsRobot(attacker, SPACEGUYONLINE))
+		if (IsRobot(attacker, SpaceGalOnline))
 		{
 			g_space_guy_kill_count++;
 			if(g_space_guy_kill_count >= g_space_guy_kill_requirement)

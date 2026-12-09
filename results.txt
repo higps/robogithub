@@ -41,7 +41,7 @@ free_sniper_crocotron.cfg
 free_sniper_huntsbot.cfg
 free_sniper_jbird.cfg
 free_sniper_skeeter.cfg
-free_sniper_spaceguyonline.cfg
+free_sniper_SpaceGalOnline.cfg
 free_tank_demoman_executer.cfg
 free_tank_heavy_gotham_protector.cfg
 free_tank_heavy_terminator.cfg

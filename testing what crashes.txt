@@ -160,7 +160,7 @@ See robots grouped by:
 - [Huntsbot]: Penetrating Huntsman
 - [Jbird]: Explosive HS, Cozy Camper, Shahanshah
 - [Skeeter]: Knockback Sniper
-- [Spaceguyonline]: Mini-Crit Boost On Kill
+- [SpaceGalOnline]: Mini-Crit Boost On Kill
 
 ## Spy Spy
 ### Spy
