@@ -51,10 +51,10 @@ int damagecustom, CritType &critType)
 				}
 				else
 				{
-					bonus_hp_damage = RoundToNearest(float(GetClientHealth(victim)) / g_hp_ratio) ;
+					bonus_hp_damage = (float(GetClientHealth(victim)) / g_hp_ratio) ;
 					// PrintToChatAll("BonusHP dmg: %i\ndmg: %f\nhp %i", bonus_hp_damage, damage, GetClientHealth(victim));
 					// PrintToChatAll("Damage should be1: %f", damage);
-					damage = damage + float(bonus_hp_damage);			
+					damage = damage + bonus_hp_damage;			
 					return Plugin_Changed;
 					// PrintToChatAll("Damage should be2: %f", damage);
 					

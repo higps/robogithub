@@ -30,3 +30,22 @@ Ilib https://github.com/Ivory42/ilib/tree/main
 
 Robot plugins do not use SM-Logger or write its per-plugin logs. Existing
 SM-Logger log files are not removed. SourceMod's own error logging is unchanged.
+
+### Production plugin inventory
+
+Set `PLUGIN_ROOT` and `OUTPUT_FILENAME` at the top of `inventory_smx.py`, then
+run `python inventory_smx.py`. To override those defaults, run
+`python inventory_smx.py "<production plugins folder>" -o prod_smx_manifest.json`.
+Scan the production plugins directory or a local copy. The manifest is a
+sorted JSON array of root-relative `.smx` paths such as
+`bmod/mannedmachines/mm_handlers/berobot_tracker.smx`. Paths keep their original
+filename and casing and use `/` separators so the manifest is portable.
+The inventory includes all subfolders (including `disabled`, if present) and
+does not compile or deploy anything. Choose a new output filename for each scan;
+the script will not overwrite an existing file.
+
+To rebuild only what production runs, set the paths at the top of
+`compile_from_manifest.py` and run `python compile_from_manifest.py`. Each
+manifest entry is matched by filename (case-insensitive) to a `.sp` in the repo
+root or `attributes/`, compiled, and written to the same relative path under the
+output folder. Entries without a source here are listed as skipped.

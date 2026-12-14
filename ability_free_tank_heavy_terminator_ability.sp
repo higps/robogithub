@@ -371,12 +371,14 @@ void DrawHUD(int client)
 
 
 	char sHUDText[128];
+	char dots[4];
+	GenerateDots(dots, sizeof(dots));
 	//Changes the HUD depending on status
 
 
 	if(GameRules_GetProp("m_bInSetup"))
 	{
-		Format(sHUDText, sizeof(sHUDText), "HiNet Offline\nConnecting%s", GenerateDots());
+		Format(sHUDText, sizeof(sHUDText), "HiNet Offline\nConnecting%s", dots);
 	}else
 	{
 
@@ -384,33 +386,37 @@ void DrawHUD(int client)
 		{
 			case target_cancelled:
 			{
-				Format(sHUDText, sizeof(sHUDText), "Target aborted\nRecalibrating%s",GenerateDots());
+				Format(sHUDText, sizeof(sHUDText), "Target aborted\nRecalibrating%s", dots);
 			}
 			case target_terminated:
 			{
-				Format(sHUDText, sizeof(sHUDText), "Target terminated\nAquiring target%s", GenerateDots());
+				Format(sHUDText, sizeof(sHUDText), "Target terminated\nAquiring target%s", dots);
 			}
 			case target_in_spawn:
 			{
-				Format(sHUDText, sizeof(sHUDText), "Target unreachable\nRerouting%s",GenerateDots());
+				Format(sHUDText, sizeof(sHUDText), "Target unreachable\nRerouting%s", dots);
 				
 			}
 			case target_no_valid_target:
 			{
-				Format(sHUDText, sizeof(sHUDText), "No target found\nSearching%s",GenerateDots());
+				Format(sHUDText, sizeof(sHUDText), "No target found\nSearching%s", dots);
 				
 			}
 			case target_lost:
 			{
-				Format(sHUDText, sizeof(sHUDText), "Target lost\nScanning%s",GenerateDots());
+				Format(sHUDText, sizeof(sHUDText), "Target lost\nScanning%s", dots);
 				
 			}
 			case target_valid:
 			{
-				Format(sHUDText, sizeof(sHUDText), "Action:Terminate\nID: %N\nLife:%i\nClass:%s\nThreat level: %s\nOptional:Abort in %0.f", g_target, GetClientHealth(g_target), ClassString(g_target),AssessThreatLevel(g_target), gametime_retarget - GetEngineTime() + 1.0);
+				char className[10];
+				char threatLevel[256];
+				ClassString(g_target, className, sizeof(className));
+				AssessThreatLevel(g_target, threatLevel, sizeof(threatLevel));
+				Format(sHUDText, sizeof(sHUDText), "Action:Terminate\nID: %N\nLife:%i\nClass:%s\nThreat level: %s\nOptional:Abort in %0.f", g_target, GetClientHealth(g_target), className, threatLevel, gametime_retarget - GetEngineTime() + 1.0);
 				if(gametime_retarget - GetEngineTime() < 0.0)
 				{
-					Format(sHUDText, sizeof(sHUDText), "Action:Terminate\nID: %N\nLife:%i\nClass:%s\nThreat level: %s\nOptional:Abort ID (M2)", g_target, GetClientHealth(g_target), ClassString(g_target),AssessThreatLevel(g_target));
+					Format(sHUDText, sizeof(sHUDText), "Action:Terminate\nID: %N\nLife:%i\nClass:%s\nThreat level: %s\nOptional:Abort ID (M2)", g_target, GetClientHealth(g_target), className, threatLevel);
 					abort_state = true;
 				}else
 				{
@@ -515,7 +521,7 @@ void EmitHudSound(int client)
 	g_previous_state = g_targetstatus;
 }
 
-public char ClassString(int client)
+void ClassString(int client, char[] result, int maxlen)
 {
 	char AString[10] = "";
 
@@ -579,19 +585,19 @@ public char ClassString(int client)
 
 		}
 	}
-	return AString;
+	strcopy(result, maxlen, AString);
 }
-public char GenerateDots()
+void GenerateDots(char[] result, int maxlen)
 {
-	char AString[256] = "";
-    for (int i = 0; i < g_loadingDots; i++)
-    {
-        Format(AString, sizeof(AString), "%s.", AString);
-    }
-    return AString;
+	int i = 0;
+	while (i < g_loadingDots && i < maxlen - 1)
+	{
+		result[i++] = '.';
+	}
+	result[i] = '\0';
 }
 
-public char AssessThreatLevel(int client)
+void AssessThreatLevel(int client, char[] result, int maxlen)
 {
 	char AString[256] = "";
 
@@ -828,7 +834,7 @@ public char AssessThreatLevel(int client)
 			}
 		}
 	}
-	return AString;
+	strcopy(result, maxlen, AString);
 }
 
 // public Action TF2_OnTakeDamage(int victim, int &attacker, int &inflictor, float &damage, int &damagetype, int &weapon, float damageForce[3], float damagePosition[3], int damagecustom, CritType &critType)
