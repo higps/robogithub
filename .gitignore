@@ -25,3 +25,4 @@ robot_names.csv
 robot_selection.json
 testing what crashes.txt
 python_stuff/get_rc_df.ipynb
+python_prod_scripts/smx_manifest.json

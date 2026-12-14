@@ -4,7 +4,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parent
+REPO_ROOT = Path(r"D:\Github\robogithub")
 MANIFEST_FILENAME = "smx_manifest.json"
 OUTPUT_DIR = Path(r"D:\sourcemod-prod-build")
 SPCOMP_PATH = Path(r"D:\sourcemod\addons\sourcemod\scripting\spcomp64.exe")
