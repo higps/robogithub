@@ -3,7 +3,7 @@
 #include <sdkhooks>
 #include <tf2>
 #include <morecolors>
-#include <sm_logger>
+#include <berobot_silent_logger>
 #include <berobot_constants>
 #include <berobot>
 

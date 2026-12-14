@@ -5,7 +5,7 @@
 #include <tf2_stocks>
 #include <tf_ontakedamage>
 #include <morecolors>
-#include <sm_logger>
+#include <berobot_silent_logger>
 #include <berobot_constants>
 #include <berobot>
 #include <tf2attributes>

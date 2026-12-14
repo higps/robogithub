@@ -110,12 +110,6 @@ jobs:
         with:
           file-url: 'https://raw.githubusercontent.com/GIider/Upgrademod/master/third_party/sourcemod/scripting/include/particle.inc'
           location: './lib-include'
-        # sm_logger.inc
-      - name: Download sm_logger.inc
-        uses: carlosperate/download-file-action@v1
-        with:
-          file-url: 'https://raw.githubusercontent.com/raziEiL/SM-Logger/master/scripting/include/sm_logger.inc'
-          location: './lib-include'
         # tf2_isPlayerInSpawn.inc
       - name: Download tf2_isPlayerInSpawn.inc
         uses: carlosperate/download-file-action@v1

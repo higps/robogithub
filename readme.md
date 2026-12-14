@@ -27,3 +27,6 @@ SM Memory: https://github.com/Scags/SM-Memory
 SoureScramble: https://github.com/nosoop/SMExt-SourceScramble
 
 Ilib https://github.com/Ivory42/ilib/tree/main
+
+Robot plugins do not use SM-Logger or write its per-plugin logs. Existing
+SM-Logger log files are not removed. SourceMod's own error logging is unchanged.

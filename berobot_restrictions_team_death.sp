@@ -2,7 +2,7 @@
 #include <sourcemod>
 #include <sdktools>
 #include <sdkhooks>
-#include <sm_logger>
+#include <berobot_silent_logger>
 #include <morecolors>
 #include <team_round_timer>
 #include <berobot_constants>

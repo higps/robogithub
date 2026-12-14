@@ -1,5 +1,5 @@
 #include <sourcemod>
-#include <sm_logger>
+#include <berobot_silent_logger>
 #include <berobot_constants>
 #include <berobot>
 #include <morecolors>

@@ -3,7 +3,7 @@
 #include <sourcemod>
 #include <tf2_stocks>
 #include <morecolors>
-#include <sm_logger>
+#include <berobot_silent_logger>
 #include <berobot_constants>
 
 char LOG_TAGS[][] = {"VERBOSE", "INFO", "ERROR"};

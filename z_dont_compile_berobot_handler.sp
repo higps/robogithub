@@ -15,7 +15,7 @@
 #include <morecolors>
 #include <sdkhooks>
 #include <sdktools>
-#include <sm_logger>
+#include <berobot_silent_logger>
 #include <sourcemod>
 #include <tf2>
 #include <tf2_stocks>

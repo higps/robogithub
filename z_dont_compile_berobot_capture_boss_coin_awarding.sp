@@ -1,7 +1,7 @@
 #include <berobot_constants>
 #include <berobot>
 #include <sourcemod>
-#include <sm_logger>
+#include <berobot_silent_logger>
 #include <morecolors>
 #include <tf2>
 #include <tf2_stocks>
