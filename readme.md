@@ -31,6 +31,20 @@ Ilib https://github.com/Ivory42/ilib/tree/main
 Robot plugins do not use SM-Logger or write its per-plugin logs. Existing
 SM-Logger log files are not removed. SourceMod's own error logging is unchanged.
 
+### Beginner robot tips
+
+Beginner tips are shown only when selected in the robot selection menu.
+Copy `translations/berobot_robot_tips.phrases.txt` to the server's
+`addons/sourcemod/translations/` directory. Edit the phrases there and reload
+them with `sm_reload_translations` or a map change. Each translated title and
+tips text must fit within 192 UTF-8 bytes for the text MOTD.
+
+The same file contains the `!commands` list. Its text uses a separate
+InfoPanel string-table entry and must fit within 4095 UTF-8 bytes; keep it
+plain text and update it when adding commands from other plugins. After a
+translation reload or language change, open the list again when prompted so
+the updated entry can reach the client.
+
 ### Production plugin inventory
 
 Set `PLUGIN_ROOT` and `OUTPUT_FILENAME` at the top of `inventory_smx.py`, then

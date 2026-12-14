@@ -1,0 +1,22 @@
+"Phrases"
+{
+    "Beginner tips title"
+    {
+        "en" "Beginner tips"
+    }
+
+    "Beginner tips text"
+    {
+        "en" "Focus on the objective\nDon't chase humans\nDying to humans earns R₡\nSpend R₡ on stronger robots\nTanks and Bosses can't capture.\nPushing and dying is better than retreating"
+    }
+
+    "Command list title"
+    {
+        "en" "Manned Machines commands"
+    }
+
+    "Command list text"
+    {
+        "en" "Chat commands: In console: replace ! with sm_:\nEx: <bind f sm_car>\n\n!cr, !bot, !robot - choose a robot\nSpecific robot bind ex: <bind f sm_cr Icebear>\n!random - random robot\n!join, !volunteer - volunteer or leave robot team\n!QP - show queue points\n!car, !mt - robot car mount, used to roll out on slow bots\n!w - human dance taunt, used vs Hoovy bot\n!mystats - stats menu\n!mminfo - toggle human stats chat display\n!showcomptips - toggle team composition tips\n!hands - robot hands settings\n!menu - robot web menu\n!patch - latest patch notes"
+    }
+}

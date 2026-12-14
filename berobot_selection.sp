@@ -377,6 +377,8 @@ methodmap RobotSelectionMenu < StringMap {
         this.AddMenuItemForCategory(menu, false, "MK II: Spend R₡", "Paid");
         this.GetBosses().AddMenuItem(menu, "Bosses: Spend B₡ + R₡ ", "ZBOSS");
         menu.AddItem("Random", "Random: Selects a random easy to play robot");
+        menu.AddItem("BeginnerTips", "Beginner tips");
+        menu.AddItem("CommandList", "Command list");
         // Robot-₡oins: %i\nBoss-₡oins:
     }
 
@@ -413,6 +415,7 @@ public void OnPluginStart()
 {
     SMLoggerInit(LOG_TAGS, sizeof(LOG_TAGS), SML_ERROR, SML_FILE);
     SMLogTag(SML_INFO, "berobot_selection started at %i", GetTime());
+    LoadTranslations("berobot_robot_tips.phrases");
 	
 }
 
@@ -786,6 +789,23 @@ public int Menu_TopLevel_Handler(Menu menu, MenuAction action, int param1, int p
             return;
         }
 
+        if (StrEqual(info, "BeginnerTips"))
+        {
+            Menu_TopLevel(param1);
+            ShowRobotTips(param1);
+            return;
+        }
+
+        if (StrEqual(info, "CommandList"))
+        {
+            Menu_TopLevel(param1);
+            if (GetCommandFlags("sm_commands") == INVALID_FCVAR_FLAGS)
+                PrintToChat(param1, "[MM] The command list is currently unavailable.");
+            else
+                FakeClientCommandEx(param1, "sm_commands");
+            return;
+        }
+
         g_selections[param1][0] = info;
         Menu_SecondLevel(param1, info);
     }
@@ -816,6 +836,23 @@ public int Menu_TopLevel_Handler(Menu menu, MenuAction action, int param1, int p
         }
         delete menu;
     }
+}
+
+void ShowRobotTips(int client)
+{
+    char title[1024];
+    char tips[1024];
+    Format(title, sizeof(title), "%T", "Beginner tips title", client);
+    Format(tips, sizeof(tips), "%T", "Beginner tips text", client);
+
+    if (strlen(title) > 192 || strlen(tips) > 192)
+    {
+        LogError("Beginner tips translation exceeds the 192-byte MOTD limit for client %L", client);
+        PrintToChat(client, "[MM] Beginner tips are currently unavailable.");
+        return;
+    }
+
+    ShowMOTDPanel(client, title, tips, MOTDPANEL_TYPE_TEXT);
 }
 
 void Menu_SecondLevel(int clientId, char key[NAMELENGTH])
